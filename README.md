@@ -10,6 +10,7 @@ B.Sc. Computer Science project. Version 1.0, December 2026.
 - **Database:** MySQL
 - **Frontend:** HTML, CSS, JavaScript
 
+
 ## Modules
 
 | Module | Purpose |
