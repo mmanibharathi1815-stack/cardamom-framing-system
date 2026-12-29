@@ -1,0 +1,20 @@
+# Design reference
+*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
