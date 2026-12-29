@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ system_name }}</title>
+</head>
+<body>
+    <h1>{{ system_name }}</h1>
+    <h2>Farm Name: {{ farm_name }}</h2>
+
+    <h2>Farm Summary</h2>
+    <h3>Worker Count</h3>
+    <p>Total Workers: {{ worker_count }}</p>
+
+    <h3>Harvested Quantity</h3>
+    <p>Harvested Weight: {{ harvested_quantity }} kg</p>
+
+    <h3>Rate</h3>
+    <p>Price per kg: ₹{{ rate }}</p>
+
+    <h3>Estimated Sales</h3>
+    <p>Estimated Sales Value: ₹{{ estimated_sales }}</p>
+
+    <h2>Future Modules</h2>
+    <p>The following modules are planned for future development:</p>
+    {% for module in future_modules %}
+        <p>{{ module }}</p>
+    {% endfor %}
+</body>
+</html>
