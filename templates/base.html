@@ -1,0 +1,68 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153b25">
+  <title>{% block title %}{{ page_title|default:"Dashboard" }}{% endblock %} · Cardamom Farm Manager</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="{% block body_class %}app-body{% endblock %}">
+{% include "partials/icons.html" %}
+{% block body %}
+<div class="app">
+  {% include "partials/sidebar.html" %}
+  <div class="sidebar-backdrop" data-sidebar-close></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn topbar-toggle" type="button" data-sidebar-toggle aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon"><use href="#i-menu"/></svg>
+      </button>
+      <div class="topbar-title">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <span>Farm management</span><span class="sep">/</span><span>{% block crumb %}{{ page_title }}{% endblock %}</span>
+        </nav>
+        <h1>{% block heading %}{{ page_title }}{% endblock %}</h1>
+      </div>
+      <div class="topbar-actions">
+        <details class="user-menu">
+          <summary aria-label="Account menu">
+            <span class="avatar">{{ user.initials }}</span>
+            <span class="user-meta"><strong>{{ user.get_full_name }}</strong><small>{% if user.is_owner %}Owner{% else %}{{ user.get_role_display }}{% endif %}</small></span>
+            <svg class="icon icon-sm caret"><use href="#i-chevron-down"/></svg>
+          </summary>
+          <div class="menu-pop">
+            <div class="menu-head"><strong>{{ user.get_full_name }}</strong><small>@{{ user.username }}</small></div>
+            <a href="{% url 'password_change' %}"><svg class="icon"><use href="#i-lock"/></svg>Change password</a>
+            {% if user.is_owner %}<a href="{% url 'user_list' %}"><svg class="icon"><use href="#i-shield"/></svg>Administrator accounts</a>{% endif %}
+            <a href="{% url 'health' %}"><svg class="icon"><use href="#i-activity"/></svg>System health</a>
+            <hr>
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="danger"><svg class="icon"><use href="#i-logout"/></svg>Sign out</button>
+            </form>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main class="content">
+      {% include "partials/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="app-footer">
+      <span>© {% now "Y" %} Smart Cardamom Farming &amp; Financial Management System</span>
+      <a href="{% url 'health' %}">System health</a>
+    </footer>
+  </div>
+</div>
+{% endblock %}
+<script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>

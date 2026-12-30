@@ -1,0 +1,11 @@
+{% if messages %}
+<div class="toasts">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }}" role="status"{% if message.tags != 'error' %} data-autodismiss{% endif %}>
+      <svg class="icon"><use href="#i-{% if message.tags == 'error' %}alert{% elif message.tags == 'warning' %}alert{% elif message.tags == 'info' %}info{% else %}check-circle{% endif %}"/></svg>
+      <span>{{ message }}</span>
+      <button type="button" class="alert-close" aria-label="Dismiss" data-dismiss><svg class="icon icon-sm"><use href="#i-x"/></svg></button>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}

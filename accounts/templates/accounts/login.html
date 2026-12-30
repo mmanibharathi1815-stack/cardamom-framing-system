@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block body %}
+<div class="auth">
+  <section class="auth-hero" aria-hidden="true">
+    <div class="auth-hero-inner">
+      <div class="brand brand-lg">
+        {% include "partials/logo.html" %}
+        <span class="brand-text"><strong>CARDAMOM</strong><small>Farm Manager</small></span>
+      </div>
+      <h2>Smart Cardamom Farming &amp; Financial Management</h2>
+      <p>Workers, attendance, harvests, stock, sales and profit, managed in one place.</p>
+      <ul class="auth-points">
+        <li><svg class="icon"><use href="#i-sprout"/></svg>Harvest records by grade and season</li>
+        <li><svg class="icon"><use href="#i-package"/></svg>Stock calculated from posted movements</li>
+        <li><svg class="icon"><use href="#i-wallet"/></svg>Attendance-based salary and payments</li>
+        <li><svg class="icon"><use href="#i-trending"/></svg>Clear profit &amp; loss for any period</li>
+      </ul>
+    </div>
+    <svg class="auth-pods" viewBox="0 0 400 400">
+      <g fill="#c5e09a">
+        <path transform="translate(150 20) rotate(28) scale(7)" d="M16 4.5c4.6 2.6 7 7.4 7 12.3 0 4.6-2.7 8.6-7 10.7-4.3-2.1-7-6.1-7-10.7 0-4.9 2.4-9.7 7-12.3z"/>
+        <path transform="translate(40 150) rotate(-18) scale(5)" d="M16 4.5c4.6 2.6 7 7.4 7 12.3 0 4.6-2.7 8.6-7 10.7-4.3-2.1-7-6.1-7-10.7 0-4.9 2.4-9.7 7-12.3z"/>
+        <path transform="translate(250 200) rotate(60) scale(4)" d="M16 4.5c4.6 2.6 7 7.4 7 12.3 0 4.6-2.7 8.6-7 10.7-4.3-2.1-7-6.1-7-10.7 0-4.9 2.4-9.7 7-12.3z"/>
+      </g>
+    </svg>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <div class="auth-mobile-brand">
+        {% include "partials/logo.html" %}
+        <span class="brand-text dark"><strong>CARDAMOM</strong><small>Farm Manager</small></span>
+      </div>
+      <p class="eyebrow">Farm management</p>
+      <h1>Sign in to your account</h1>
+      <p class="muted">Enter your username and password to continue.</p>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" role="alert">
+          <svg class="icon"><use href="#i-alert"/></svg><span>{{ form.non_field_errors.0 }}</span>
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate data-loading-form>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="field{% if form.username.errors %} has-error{% endif %}">
+          <label for="{{ form.username.id_for_label }}">Username</label>
+          <div class="input-icon"><svg class="icon"><use href="#i-user"/></svg>{{ form.username }}</div>
+          {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="field{% if form.password.errors %} has-error{% endif %}">
+          <label for="{{ form.password.id_for_label }}">Password</label>
+          <div class="input-icon has-action">
+            <svg class="icon"><use href="#i-lock"/></svg>{{ form.password }}
+            <button type="button" class="input-action" data-toggle-password aria-label="Show password"><svg class="icon"><use href="#i-eye"/></svg></button>
+          </div>
+          {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" data-loading-text="Signing in…">Sign in<svg class="icon"><use href="#i-arrow-right"/></svg></button>
+      </form>
+
+      <p class="auth-foot"><svg class="icon icon-sm"><use href="#i-shield"/></svg>Authorized access only</p>
+    </div>
+    <p class="auth-copy">© {% now "Y" %} Cardamom Farm Manager · <a href="{% url 'health' %}">System health</a></p>
+  </section>
+</div>
+{% endblock %}

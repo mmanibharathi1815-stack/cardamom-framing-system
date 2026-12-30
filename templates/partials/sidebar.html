@@ -1,0 +1,49 @@
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar-brand">
+    <a href="{% url 'home' %}" class="brand">
+      {% include "partials/logo.html" %}
+      <span class="brand-text"><strong>CARDAMOM</strong><small>Farm Manager</small></span>
+    </a>
+    <button class="icon-btn sidebar-close" type="button" data-sidebar-close aria-label="Close menu">
+      <svg class="icon"><use href="#i-x"/></svg>
+    </button>
+  </div>
+
+  <nav class="nav">
+    <p class="nav-label">Main menu</p>
+    {% for item in nav_menu %}
+      {% if item.children %}
+        <details class="nav-group{% if item.active %} is-active{% endif %}"{% if item.active %} open{% endif %}>
+          <summary class="nav-link">
+            <svg class="icon"><use href="#i-{{ item.icon }}"/></svg>
+            <span>{{ item.label }}</span>
+            <svg class="icon icon-sm caret"><use href="#i-chevron-down"/></svg>
+          </summary>
+          <div class="nav-sub">
+            {% for child in item.children %}
+              <a href="{{ child.url }}" class="nav-sublink{% if child.active %} active{% endif %}"{% if child.active %} aria-current="page"{% endif %}>{{ child.label }}</a>
+            {% endfor %}
+          </div>
+        </details>
+      {% else %}
+        <a href="{{ item.url }}" class="nav-link{% if item.active %} active{% endif %}"{% if item.active %} aria-current="page"{% endif %}>
+          <svg class="icon"><use href="#i-{{ item.icon }}"/></svg>
+          <span>{{ item.label }}</span>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <span class="avatar avatar-sm">{{ user.initials }}</span>
+      <span class="sidebar-user-meta"><strong>{{ user.get_full_name }}</strong><small>{% if user.is_owner %}Owner{% else %}{{ user.get_role_display }}{% endif %}</small></span>
+    </div>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="nav-link nav-signout">
+        <svg class="icon"><use href="#i-logout"/></svg><span>Sign out</span>
+      </button>
+    </form>
+  </div>
+</aside>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel placeholder">
+  <div class="placeholder-icon"><svg class="icon icon-xl"><use href="#i-{{ module.icon }}"/></svg></div>
+  <span class="badge badge-gold">In development</span>
+  <h2>{{ module.title }}</h2>
+  <p class="muted">{{ module.description }}</p>
+  <div class="placeholder-screens">
+    <h3>Planned screens</h3>
+    <ul>
+      {% for name, route in module.screens %}
+        <li><span>{{ name }}</span><code>{{ route }}</code></li>
+      {% endfor %}
+    </ul>
+  </div>
+  <a href="{% url 'home' %}" class="btn btn-outline"><svg class="icon"><use href="#i-arrow-left"/></svg>Back to dashboard</a>
+</div>
+{% endblock %}

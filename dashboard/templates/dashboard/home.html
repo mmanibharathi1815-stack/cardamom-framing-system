@@ -1,31 +1,106 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ system_name }}</title>
-</head>
-<body>
-    <h1>{{ system_name }}</h1>
-    <h2>Farm Name: {{ farm_name }}</h2>
+{% extends "base.html" %}
+{% load farm_extras %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>Welcome back, {{ user.get_full_name }}</h2>
+    <p class="muted">Overview of harvest, stock, sales and salary for the period.</p>
+  </div>
+  <span class="period-pill"><svg class="icon icon-sm"><use href="#i-calendar"/></svg>Overview · {% now "F Y" %}</span>
+</div>
 
-    <h2>Farm Summary</h2>
-    <h3>Worker Count</h3>
-    <p>Total Workers: {{ worker_count }}</p>
+<div class="notice" role="note">
+  <svg class="icon"><use href="#i-info"/></svg>
+  <span>These are sample figures from the design. Live figures will appear here once the Production, Sales, Salary and Expenses modules are built.</span>
+</div>
 
-    <h3>Harvested Quantity</h3>
-    <p>Harvested Weight: {{ harvested_quantity }} kg</p>
+<section class="kpi-grid" aria-label="Key figures">
+  {% for kpi in kpis %}
+    <article class="panel kpi{% if kpi.tone %} tone-{{ kpi.tone }}{% endif %}">
+      <div class="kpi-top">
+        <span class="kpi-label">{{ kpi.label }}</span>
+        <span class="kpi-icon"><svg class="icon"><use href="#i-{{ kpi.icon }}"/></svg></span>
+      </div>
+      <div>
+        <div class="kpi-value">{% if kpi.money %}{{ kpi.value|inr }}{% else %}{{ kpi.value }}<small> {{ kpi.unit }}</small>{% endif %}</div>
+        <div class="kpi-note">{{ kpi.note }}</div>
+      </div>
+    </article>
+  {% endfor %}
+</section>
 
-    <h3>Rate</h3>
-    <p>Price per kg: ₹{{ rate }}</p>
+<div class="dash-row">
+  <section class="panel">
+    <div class="panel-head">
+      <h3>Production vs sales (kg)</h3>
+      <div class="legend"><span><i class="lg-produced"></i>Produced</span><span><i class="lg-sold"></i>Sold</span></div>
+    </div>
+    <div class="panel-body">
+      <div class="chart" role="img" aria-label="Production and sales by month">
+        {% for month in chart %}
+          <div class="chart-group">
+            <div class="chart-bars">
+              <div class="bar" style="height: {{ month.produced_pct }}%"><span>{{ month.produced }}</span></div>
+              <div class="bar sold" style="height: {{ month.sold_pct }}%"><span>{{ month.sold }}</span></div>
+            </div>
+            <span class="chart-label">{{ month.label }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
 
-    <h3>Estimated Sales</h3>
-    <p>Estimated Sales Value: ₹{{ estimated_sales }}</p>
+  <section class="panel">
+    <div class="panel-head"><h3>Profit snapshot</h3><a href="{% url 'profit_loss' %}" class="link-sm">View P&amp;L</a></div>
+    <div class="panel-body">
+      <ul class="pl-list">
+        {% for label, amount, style in profit_loss %}
+          <li class="{{ style }}"><span>{{ label }}</span><span>{{ amount|inr }}</span></li>
+        {% endfor %}
+        <li class="total"><span>Net profit</span><span>{{ net_profit|inr }}</span></li>
+      </ul>
+      <p class="pl-foot">Cost of sales: 350 kg × ₹160 = ₹56,000</p>
+    </div>
+  </section>
+</div>
 
-    <h2>Future Modules</h2>
-    <p>The following modules are planned for future development:</p>
-    {% for module in future_modules %}
-        <p>{{ module }}</p>
-    {% endfor %}
-</body>
-</html>
+<div class="dash-row even">
+  <section class="panel">
+    <div class="panel-head"><h3>Recent activity</h3></div>
+    <div class="panel-body">
+      <ul class="activity">
+        {% for item in activity %}
+          <li>
+            <span class="activity-icon"><svg class="icon"><use href="#i-{{ item.icon }}"/></svg></span>
+            <div><strong>{{ item.title }}</strong><small>{{ item.meta }}</small></div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h3>Quick actions</h3></div>
+    <div class="panel-body">
+      <div class="quick-grid">
+        {% for link in quick_links %}
+          <a href="{% url link.url_name %}" class="quick">
+            <span class="kpi-icon"><svg class="icon"><use href="#i-{{ link.icon }}"/></svg></span>
+            <span><strong>{{ link.label }}</strong><small>{{ link.hint }}</small></span>
+          </a>
+        {% endfor %}
+        {% if user.is_owner %}
+          <a href="{% url 'user_create' %}" class="quick">
+            <span class="kpi-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <span><strong>Add administrator</strong><small>Settings</small></span>
+          </a>
+        {% endif %}
+        <a href="{% url 'health' %}" class="quick">
+          <span class="kpi-icon"><svg class="icon"><use href="#i-activity"/></svg></span>
+          <span><strong>System health</strong><small>Settings</small></span>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

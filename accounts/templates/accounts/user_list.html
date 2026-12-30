@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>Administrator accounts</h2>
+    <p class="muted">Only the owner can add, edit or deactivate accounts.</p>
+  </div>
+  <a href="{% url 'user_create' %}" class="btn btn-primary"><svg class="icon"><use href="#i-user-plus"/></svg>Add administrator</a>
+</div>
+
+<div class="stat-row">
+  <div class="panel mini-stat"><span class="kpi-icon"><svg class="icon"><use href="#i-users"/></svg></span><div><strong>{{ total_count }}</strong><small>Total accounts</small></div></div>
+  <div class="panel mini-stat"><span class="kpi-icon"><svg class="icon"><use href="#i-check-circle"/></svg></span><div><strong>{{ active_count }}</strong><small>Active</small></div></div>
+  <div class="panel mini-stat"><span class="kpi-icon gold"><svg class="icon"><use href="#i-shield"/></svg></span><div><strong>{{ owner_count }}</strong><small>Owners</small></div></div>
+</div>
+
+<div class="panel">
+  <form class="toolbar" method="get" role="search">
+    <div class="input-icon grow">
+      <svg class="icon"><use href="#i-search"/></svg>
+      <input type="search" name="q" value="{{ q }}" placeholder="Search name, username or email" aria-label="Search accounts">
+    </div>
+    <select name="role" aria-label="Role">
+      <option value="">All roles</option>
+      {% for value, label in roles %}<option value="{{ value }}"{% if role == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <select name="status" aria-label="Status">
+      <option value="">All status</option>
+      <option value="active"{% if status == "active" %} selected{% endif %}>Active</option>
+      <option value="inactive"{% if status == "inactive" %} selected{% endif %}>Inactive</option>
+    </select>
+    <button type="submit" class="btn btn-outline">Filter</button>
+    {% if q or role or status %}<a href="{% url 'user_list' %}" class="btn btn-ghost">Clear</a>{% endif %}
+  </form>
+
+  <div class="table-wrap">
+    <table class="table table-stack">
+      <thead>
+        <tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th>Last login</th><th class="text-end">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for account in accounts %}
+          <tr>
+            <td class="td-main">
+              <div class="cell-user">
+                <span class="avatar avatar-sm">{{ account.initials }}</span>
+                <div><strong>{{ account.get_full_name }}</strong>{% if account.email %}<small>{{ account.email }}</small>{% endif %}</div>
+              </div>
+            </td>
+            <td data-label="Username"><span>{{ account.username }}{% if account.pk == user.pk %} <span class="badge badge-gold">You</span>{% endif %}</span></td>
+            <td data-label="Role">
+              {% if account.is_owner %}<span class="badge badge-green">Owner</span>{% else %}<span class="badge badge-soft">{{ account.get_role_display }}</span>{% endif %}
+            </td>
+            <td data-label="Status">
+              {% if account.is_active %}<span class="status status-ok">Active</span>{% else %}<span class="status status-off">Inactive</span>{% endif %}
+            </td>
+            <td data-label="Last login">{{ account.last_login|date:"d M Y, H:i"|default:"Never" }}</td>
+            <td class="text-end td-action">
+              <a href="{% url 'user_edit' account.pk %}" class="btn btn-sm btn-outline"><svg class="icon"><use href="#i-edit"/></svg>Edit</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="empty">No accounts match your filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+    <div class="pagination">
+      <span>Page {{ page_obj.number }} of {{ paginator.num_pages }} · {{ paginator.count }} accounts</span>
+      <div class="pages">
+        {% if page_obj.has_previous %}<a class="btn btn-sm btn-outline" href="{% querystring page=page_obj.previous_page_number %}">Previous</a>{% endif %}
+        {% if page_obj.has_next %}<a class="btn btn-sm btn-outline" href="{% querystring page=page_obj.next_page_number %}">Next</a>{% endif %}
+      </div>
+    </div>
+  {% else %}
+    <div class="pagination"><span>Showing {{ accounts|length }} account{{ accounts|length|pluralize }}</span></div>
+  {% endif %}
+</div>
+{% endblock %}
