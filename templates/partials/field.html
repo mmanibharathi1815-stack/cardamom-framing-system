@@ -1,0 +1,13 @@
+<div class="field{% if field.errors %} has-error{% endif %}{% if wide %} field-wide{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+  {% if password %}
+    <div class="input-icon has-action no-lead">
+      {{ field }}
+      <button type="button" class="input-action" data-toggle-password aria-label="Show password"><svg class="icon"><use href="#i-eye"/></svg></button>
+    </div>
+  {% else %}
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
+  {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+</div>

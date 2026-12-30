@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a href="{% url 'user_list' %}" class="back-link"><svg class="icon icon-sm"><use href="#i-arrow-left"/></svg>Administrator accounts</a>
+    <h2>{% if form.is_edit %}Edit {{ account.get_full_name }}{% else %}Add administrator{% endif %}</h2>
+    <p class="muted">{% if form.is_edit %}Leave the password fields blank to keep the current password.{% else %}Create a sign-in account for the farm owner or an administrator.{% endif %}</p>
+  </div>
+</div>
+
+<form method="post" class="panel form-panel" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-error" role="alert"><svg class="icon"><use href="#i-alert"/></svg><span>{{ form.non_field_errors.0 }}</span></div>
+  {% endif %}
+
+  <h3 class="section-title">Account details</h3>
+  <div class="form-grid">
+    {% include "partials/field.html" with field=form.full_name %}
+    {% include "partials/field.html" with field=form.username %}
+    {% include "partials/field.html" with field=form.email %}
+    {% include "partials/field.html" with field=form.role %}
+    {% include "partials/field.html" with field=form.status %}
+  </div>
+
+  <h3 class="section-title">{% if form.is_edit %}Reset password{% else %}Password{% endif %}</h3>
+  <div class="form-grid">
+    {% include "partials/field.html" with field=form.password1 password=True %}
+    {% include "partials/field.html" with field=form.password2 password=True %}
+  </div>
+
+  <div class="form-actions">
+    <a href="{% url 'user_list' %}" class="btn btn-ghost">Cancel</a>
+    <button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-check-circle"/></svg>Save record</button>
+  </div>
+</form>
+{% endblock %}

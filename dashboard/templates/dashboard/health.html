@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}System health{% endblock %}
+{% block body_class %}auth-body health-body{% endblock %}
+{% block body %}
+<div class="health-page">
+  <header class="health-head">
+    <a href="{% url 'home' %}" class="brand">
+      {% include "partials/logo.html" %}
+      <span class="brand-text dark"><strong>CARDAMOM</strong><small>Farm Manager</small></span>
+    </a>
+    <a href="{% url 'home' %}" class="btn btn-outline btn-sm">Open app<svg class="icon"><use href="#i-arrow-right"/></svg></a>
+  </header>
+
+  <section class="panel health-card">
+    <div class="health-summary is-{{ overall }}">
+      <span class="health-badge"><svg class="icon icon-lg"><use href="#i-{% if overall == 'ok' %}check-circle{% elif overall == 'warn' %}alert{% else %}x-circle{% endif %}"/></svg></span>
+      <div>
+        <h1>{{ overall_label }}</h1>
+        <p>System health · checked {% now "d M Y, H:i" %}</p>
+      </div>
+    </div>
+
+    <ul class="health-list">
+      {% for check in checks %}
+        <li class="health-item">
+          <span class="dot dot-{{ check.status }}" aria-hidden="true"></span>
+          <div class="health-text">
+            <strong>{{ check.name }}</strong>
+            {% if show_details %}
+              {% if check.detail %}<small>{{ check.detail }}</small>{% endif %}
+              {% if check.hint and check.status != 'ok' %}<small class="hint">{{ check.hint }}</small>{% endif %}
+            {% endif %}
+          </div>
+          <span class="pill pill-{{ check.status }}">{{ check.status_label }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <div class="health-foot">
+      {% if not show_details %}<p>Sign in as the owner to see details.</p>{% endif %}
+      <p>Terminal: <code>python manage.py check_system</code> · JSON: <a href="?format=json"><code>/health/?format=json</code></a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}
